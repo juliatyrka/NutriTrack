@@ -6,8 +6,6 @@ Dla osób dbających o zdrowie i sylwetkę, które chcą precyzyjnie kontrolowa�
 
 NutriTrack to intuicyjna aplikacja webowa służąca do kompleksowego prowadzenia dziennika odżywiania. Użytkownik może wyznaczyć swój dzienny cel kaloryczny i cele makroskładników (białka, węglowodany, tłuszcze), przeliczać wartości odżywcze posiłków oraz na bieżąco monitorować, ile kalorii pozostało mu do końca dnia. W odróżnieniu od komercyjnych alternatyw (jak MyFitnessPal), aplikacja oferuje przejrzysty interfejs bez reklam oraz unikalną możliwość zgłaszania własnych produktów do ogólnodostępnej bazy po weryfikacji przez administratora.
 
-**Temat:** B (własny pomysł)
-
 ## Zespół
 
 | Osoba | GitHub | Część projektu | Issues |
