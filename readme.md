@@ -55,25 +55,6 @@ NutriTrack to intuicyjna aplikacja webowa służąca do kompleksowego prowadzeni
 * **Baza danych:** PostgreSQL pod zarządzaniem SQLAlchemy (tabele: `users`, `products`, `daily_logs`, `log_entries`).
 * **Komunikacja:** Zapytania `HTTP/REST` realizowane za pomocą biblioteki Axios z backendem FastAPI na porcie `8000`.
 
-**📁Struktura Katalogów:**
-```text
-frontend_project/
-├── backend/            # Kod źródłowy API w FastAPI
-│   ├── main.py         # Punkty końcowe REST API
-│   ├── models.py       # Modele tabel ORM (SQLAlchemy)
-│   ├── schemas.py      # Schematy walidacji Pydantic
-│   └── database.py     # Konfiguracja połączenia z bazą
-├── init-scripts/       # Skrypty startowe PostgreSQL
-│   ├── 01-schema.sql   # Struktura tabel
-│   └── 02-seed.sql     # Dane początkowe
-├── src/                # Kod źródłowy aplikacji Frontend
-│   ├── components/     # Komponenty UI (Wykresy, Paski makro, Modale)
-│   ├── pages/          # Widoki (Dashboard, Admin, Formularze)
-│   └── services/       # Komunikacja z API (Axios)
-├── docker-compose.yml  # Konteneryzacja bazy PostgreSQL
-└── README.md           # Dokumentacja projektu
-```
-
 ## 🚀 Uruchomienie projektu lokalnie
 ### Wymagania wstępne
 - **Docker** i **Docker Compose**
