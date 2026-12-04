@@ -30,6 +30,12 @@ export default function CalculatorPage() {
   const [result, setResult] = useState(null);
   const [savedMsg, setSavedMsg] = useState('');
 
+  const clearResultOnEdit = (setter) => (e) => {
+    setter(e.target.value);
+    setResult(null);
+    setSavedMsg('');
+  };
+
   const validate = () => {
     const nextErrors = {};
     const ageNum = Number(age);
@@ -60,7 +66,6 @@ export default function CalculatorPage() {
     const weightNum = Number(weight);
     const heightNum = Number(height);
 
-    // Wzór Mifflin-St Jeor
     const baseBmr = 10 * weightNum + 6.25 * heightNum - 5 * ageNum;
     const bmr = Math.round(gender === 'male' ? baseBmr + 5 : baseBmr - 161);
     const tdee = Math.round(bmr * Number(pal));
@@ -94,7 +99,7 @@ export default function CalculatorPage() {
             <select
               id="calc-gender"
               value={gender}
-              onChange={(e) => setGender(e.target.value)}
+              onChange={clearResultOnEdit(setGender)}
             >
               <option value="female">Kobieta</option>
               <option value="male">Mężczyzna</option>
@@ -107,7 +112,7 @@ export default function CalculatorPage() {
               id="calc-age"
               type="number"
               value={age}
-              onChange={(e) => setAge(e.target.value)}
+              onChange={clearResultOnEdit(setAge)}
               placeholder="np. 25"
             />
             {errors.age && <span className="field-error">{errors.age}</span>}
@@ -120,7 +125,7 @@ export default function CalculatorPage() {
               type="number"
               step="0.1"
               value={weight}
-              onChange={(e) => setWeight(e.target.value)}
+              onChange={clearResultOnEdit(setWeight)}
               placeholder="np. 60"
             />
             {errors.weight && <span className="field-error">{errors.weight}</span>}
@@ -132,7 +137,7 @@ export default function CalculatorPage() {
               id="calc-height"
               type="number"
               value={height}
-              onChange={(e) => setHeight(e.target.value)}
+              onChange={clearResultOnEdit(setHeight)}
               placeholder="np. 168"
             />
             {errors.height && <span className="field-error">{errors.height}</span>}
@@ -144,7 +149,11 @@ export default function CalculatorPage() {
           <select
             id="calc-pal"
             value={pal}
-            onChange={(e) => setPal(Number(e.target.value))}
+            onChange={(e) => {
+              setPal(Number(e.target.value));
+              setResult(null);
+              setSavedMsg('');
+            }}
           >
             {ACTIVITY_LEVELS.map((lvl) => (
               <option key={lvl.value} value={lvl.value}>
@@ -159,7 +168,7 @@ export default function CalculatorPage() {
           <select
             id="calc-goal-type"
             value={goalType}
-            onChange={(e) => setGoalType(e.target.value)}
+            onChange={clearResultOnEdit(setGoalType)}
           >
             {GOAL_MODIFIERS.map((g) => (
               <option key={g.id} value={g.id}>

@@ -7,7 +7,7 @@ export default function AuthPage() {
   const { login, register } = useAuth();
   const navigate = useNavigate();
 
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -120,7 +120,7 @@ export default function AuthPage() {
 
           {mode === 'login' && (
             <div className="form-field">
-              <label htmlFor="auth-role">Rola konta (tryb testowy):</label>
+              <label htmlFor="auth-role">Logowanie demonstracyjne – wybierz rolę:</label>
               <select
                 id="auth-role"
                 value={role}

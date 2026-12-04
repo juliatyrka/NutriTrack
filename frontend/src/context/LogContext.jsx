@@ -1,6 +1,12 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 
 const LogContext = createContext();
+
+export const localDateKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
 
 const INITIAL_CUSTOM_PRODUCTS = [
   {
@@ -12,6 +18,7 @@ const INITIAL_CUSTOM_PRODUCTS = [
     fat_100g: 3.2,
     status: 'oczekuje',
     source: 'custom',
+    author: 'julia@nutritrack.pl',
   },
   {
     id: 'mock-2',
@@ -22,20 +29,30 @@ const INITIAL_CUSTOM_PRODUCTS = [
     fat_100g: 5.4,
     status: 'oczekuje',
     source: 'custom',
+    author: 'julia@nutritrack.pl',
   },
 ];
 
 export function LogProvider({ children }) {
-  const todayKey = new Date().toISOString().split('T')[0];
+  const { user } = useAuth();
+  const [dateKey, setDateKey] = useState(() => localDateKey());
 
-  const [entries, setEntries] = useState(() => {
+  const storageKey = `nutritrack_entries_${user?.email ?? 'anon'}_${dateKey}`;
+  const [entries, setEntries] = useState([]);
+
+  useEffect(() => {
     try {
-      const saved = localStorage.getItem(`nutritrack_entries_${todayKey}`);
-      return saved ? JSON.parse(saved) : [];
+      const saved = localStorage.getItem(storageKey);
+      setEntries(saved ? JSON.parse(saved) : []);
     } catch {
-      return [];
+      setEntries([]);
     }
-  });
+  }, [storageKey]);
+
+  const saveEntries = (next) => {
+    setEntries(next);
+    localStorage.setItem(storageKey, JSON.stringify(next));
+  };
 
   const [customProducts, setCustomProducts] = useState(() => {
     try {
@@ -46,51 +63,55 @@ export function LogProvider({ children }) {
     }
   });
 
-  const [dailyGoal, setDailyGoal] = useState(() => {
-    try {
-      const savedGoal = localStorage.getItem('nutritrack_daily_goal');
-      return savedGoal ? Number(savedGoal) : 2000;
-    } catch {
-      return 2000;
-    }
-  });
-
-  useEffect(() => {
-    localStorage.setItem(`nutritrack_entries_${todayKey}`, JSON.stringify(entries));
-  }, [entries, todayKey]);
-
   useEffect(() => {
     localStorage.setItem('nutritrack_custom_products', JSON.stringify(customProducts));
   }, [customProducts]);
 
+  const goalStorageKey = `nutritrack_daily_goal_${user?.email ?? 'anon'}`;
+  const [dailyGoal, setDailyGoal] = useState(2000);
+
   useEffect(() => {
-    localStorage.setItem('nutritrack_daily_goal', String(dailyGoal));
-  }, [dailyGoal]);
+    try {
+      const savedGoal = localStorage.getItem(goalStorageKey);
+      setDailyGoal(savedGoal ? Number(savedGoal) : 2000);
+    } catch {
+      setDailyGoal(2000);
+    }
+  }, [goalStorageKey]);
 
   const updateDailyGoal = (newGoal) => {
     if (newGoal > 0) {
-      setDailyGoal(Math.round(newGoal));
+      const rounded = Math.round(newGoal);
+      setDailyGoal(rounded);
+      localStorage.setItem(goalStorageKey, String(rounded));
     }
   };
 
   const addEntry = (entryData) => {
     const newEntry = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       ...entryData,
     };
-    setEntries((prev) => [...prev, newEntry]);
+    saveEntries([...entries, newEntry]);
   };
 
   const removeEntry = (entryId) => {
-    setEntries((prev) => prev.filter((item) => item.id !== entryId));
+    saveEntries(entries.filter((x) => x.id !== entryId));
+  };
+
+  const shiftDay = (delta) => {
+    const d = new Date(`${dateKey}T12:00:00`);
+    d.setDate(d.getDate() + delta);
+    setDateKey(localDateKey(d));
   };
 
   const addCustomProduct = (productData) => {
     const newProduct = {
-      id: `custom-${Date.now()}`,
+      id: `custom-${crypto.randomUUID()}`,
       ...productData,
       status: 'oczekuje',
       source: 'custom',
+      author: user?.email ?? 'anon',
     };
     setCustomProducts((prev) => [newProduct, ...prev]);
   };
@@ -110,7 +131,8 @@ export function LogProvider({ children }) {
   return (
     <LogContext.Provider
       value={{
-        todayKey,
+        dateKey,
+        shiftDay,
         dailyGoal,
         updateDailyGoal,
         entries,

@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useLog } from '../context/LogContext';
+import { useAuth } from '../context/AuthContext';
 import './NewProductPage.css';
 
 export default function NewProductPage() {
   const { customProducts, addCustomProduct } = useLog();
+  const { user } = useAuth();
 
   const [name, setName] = useState('');
   const [calories, setCalories] = useState('');
@@ -13,6 +15,8 @@ export default function NewProductPage() {
 
   const [errors, setErrors] = useState({});
   const [successMsg, setSuccessMsg] = useState('');
+
+  const myProducts = customProducts.filter((p) => p.author === user?.email);
 
   const validate = () => {
     const nextErrors = {};
@@ -161,27 +165,32 @@ export default function NewProductPage() {
         {successMsg && <p className="status-text success">{successMsg}</p>}
       </div>
 
-      {/* Lista dodanych własnych produktów */}
       <section className="custom-list-section">
         <h3>Twoje dodane produkty</h3>
-        <ul className="results-list">
-          {customProducts.map((p) => (
-            <li key={p.id} className="result-card">
-              <div className="result-select-btn" style={{ cursor: 'default' }}>
-                <div className="product-header">
-                  <strong>{p.name}</strong>
-                  <span className="badge custom">Status: {p.status}</span>
+        {myProducts.length === 0 ? (
+          <p className="empty-meal">Nie dodałeś jeszcze własnych produktów.</p>
+        ) : (
+          <ul className="results-list">
+            {myProducts.map((p) => (
+              <li key={p.id} className="result-card">
+                <div className="result-select-btn" style={{ cursor: 'default' }}>
+                  <div className="product-header">
+                    <strong>{p.name}</strong>
+                    <span className={`badge ${p.status === 'zatwierdzony' ? 'local' : 'custom'}`}>
+                      Status: {p.status}
+                    </span>
+                  </div>
+                  <div className="product-macros">
+                    <span>🔥 {p.calories_100g} kcal</span>
+                    <span>🍗 B: {p.protein_100g}g</span>
+                    <span>🍞 W: {p.carbs_100g}g</span>
+                    <span>🥑 T: {p.fat_100g}g</span>
+                  </div>
                 </div>
-                <div className="product-macros">
-                  <span>🔥 {p.calories_100g} kcal</span>
-                  <span>🍗 B: {p.protein_100g}g</span>
-                  <span>🍞 W: {p.carbs_100g}g</span>
-                  <span>🥑 T: {p.fat_100g}g</span>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

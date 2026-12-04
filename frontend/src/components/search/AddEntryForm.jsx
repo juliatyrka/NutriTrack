@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { localApi } from '../../services/api';
 import { useLog } from '../../context/LogContext';
+import { useAuth } from '../../context/AuthContext';
 
 const roundToOneDecimal = (val) => Math.round(Number(val) * 10) / 10;
 
 export default function AddEntryForm({ product, onSuccess, onCancel }) {
   const { addEntry } = useLog();
+  const { user } = useAuth();
+
   const [weight, setWeight] = useState('100');
   const [mealType, setMealType] = useState('Śniadanie');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -43,25 +46,28 @@ export default function AddEntryForm({ product, onSuccess, onCancel }) {
     const finalWeight = Math.round(parsedWeight);
     const factor = finalWeight / 100;
 
+    const calculatedCalories =
+      product.calories_100g !== null
+        ? Math.round(product.calories_100g * factor)
+        : null;
+
     const entryPayload = {
       product_name: product.name,
       meal_type: mealType,
       weight_g: finalWeight,
-      calories: product.calories_100g !== null ? Math.round(product.calories_100g * factor) : 0,
+      calories: calculatedCalories,
       protein_g: roundToOneDecimal(product.protein_100g * factor),
       carbs_g: roundToOneDecimal(product.carbs_100g * factor),
       fat_g: roundToOneDecimal(product.fat_100g * factor),
     };
 
-    // Zapis do stanu lokalnego (działa zawsze, nawet bez odpalonego backendu)
     addEntry(entryPayload);
 
-    // Opcjonalna synchronizacja z backendem w tle
     try {
       await localApi.post('/api/logs/entry', {
-        user_id: 1,
+        user_email: user?.email ?? 'anon',
         product_name: product.name,
-        calories_100g: product.calories_100g ?? 0,
+        calories_100g: product.calories_100g,
         protein_100g: product.protein_100g,
         carbs_100g: product.carbs_100g,
         fat_100g: product.fat_100g,

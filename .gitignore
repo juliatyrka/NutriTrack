@@ -33,3 +33,6 @@ dbeaver-data/
 .DS_Store
 Thumbs.db
 desktop.ini
+__pycache__/
+frontend/.env
+.env

@@ -1,4 +1,4 @@
-import { useLog } from '../context/LogContext';
+import { useLog, localDateKey } from '../context/LogContext';
 import './DailyLogView.css';
 
 const MEAL_GROUPS = [
@@ -12,11 +12,11 @@ const MEAL_GROUPS = [
 const roundOne = (val) => Math.round(val * 10) / 10;
 
 export default function DailyLogView() {
-  const { todayKey, dailyGoal, entries, removeEntry } = useLog();
+  const { dateKey, shiftDay, dailyGoal, entries, removeEntry } = useLog();
 
   const totals = entries.reduce(
     (acc, item) => ({
-      calories: acc.calories + (item.calories || 0),
+      calories: acc.calories + (typeof item.calories === 'number' ? item.calories : 0),
       protein: roundOne(acc.protein + (item.protein_g || 0)),
       carbs: roundOne(acc.carbs + (item.carbs_g || 0)),
       fat: roundOne(acc.fat + (item.fat_g || 0)),
@@ -33,10 +33,26 @@ export default function DailyLogView() {
   return (
     <section className="daily-log-section" aria-labelledby="diary-heading">
       <div className="diary-header">
-        <h2 id="diary-heading">Dziennik posiłków ({todayKey})</h2>
+        <button
+          type="button"
+          className="btn-day-nav"
+          onClick={() => shiftDay(-1)}
+          aria-label="Poprzedni dzień"
+        >
+          ←
+        </button>
+        <h2 id="diary-heading">Dziennik ({dateKey})</h2>
+        <button
+          type="button"
+          className="btn-day-nav"
+          onClick={() => shiftDay(1)}
+          disabled={dateKey === localDateKey()}
+          aria-label="Następny dzień"
+        >
+          →
+        </button>
       </div>
 
-      {/* Pasek postępu i podsumowanie makro */}
       <div className="summary-card">
         <div className="kcal-row">
           <span>Bilans kaloryczny:</span>
@@ -65,11 +81,13 @@ export default function DailyLogView() {
         </div>
       </div>
 
-      {/* Wpisy pogrupowane po posiłkach */}
       <div className="meals-grid">
         {MEAL_GROUPS.map((mealName) => {
           const mealEntries = entries.filter((e) => e.meal_type === mealName);
-          const mealKcal = mealEntries.reduce((sum, e) => sum + e.calories, 0);
+          const mealKcal = mealEntries.reduce(
+            (sum, e) => sum + (typeof e.calories === 'number' ? e.calories : 0),
+            0
+          );
 
           return (
             <div key={mealName} className="meal-group-card">
@@ -87,7 +105,11 @@ export default function DailyLogView() {
                       <div className="entry-info">
                         <strong>{entry.product_name}</strong>
                         <span className="entry-details">
-                          {entry.weight_g}g • {entry.calories} kcal (B: {entry.protein_g}g, W: {entry.carbs_g}g, T: {entry.fat_g}g)
+                          {entry.weight_g}g •{' '}
+                          {typeof entry.calories === 'number'
+                            ? `${entry.calories} kcal`
+                            : 'brak danych'}{' '}
+                          (B: {entry.protein_g}g, W: {entry.carbs_g}g, T: {entry.fat_g}g)
                         </span>
                       </div>
                       <button
