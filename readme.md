@@ -30,7 +30,6 @@ NutriTrack to aplikacja webowa do prowadzenia dziennika odżywiania. Użytkownik
 | 5 | Panel moderacji administratora | [#7](../../issues/7) | @juliatyrka | SHOULD | ✅ |
 | 6 | Logowanie demonstracyjne i role użytkowników | [#8](../../issues/8) | @juliatyrka | MUST | ✅ |
 
-<<<<<<< HEAD
 ### Szczegóły funkcji:
 1. **Wyszukiwanie produktów:** wyszukiwarka z opóźnieniem (debounce 300 ms) i `AbortController`, łącząca lokalne API, własne produkty użytkowników oraz Open Food Facts. Wartości kcal i B/W/T są przeliczane na bieżąco dla podanej gramatury.
 2. **Dziennik posiłków:** widok dzienny grupujący wpisy według posiłków (Śniadanie, Drugie śniadanie, Obiad, Kolacja, Przekąska), z sumą kalorii i makroskładników oraz paskiem postępu względem celu. Możliwość przeglądania poprzednich dni.
@@ -38,7 +37,7 @@ NutriTrack to aplikacja webowa do prowadzenia dziennika odżywiania. Użytkownik
 4. **Kalkulator:** BMR według wzoru Mifflin-St Jeor, TDEE na podstawie współczynnika aktywności (PAL), korekta pod cel (redukcja / utrzymanie / masa) i zapis wyniku jako dziennego celu.
 5. **Panel moderacji:** zatwierdzanie i odrzucanie produktów zgłoszonych przez użytkowników (dostępny tylko dla roli `ADMIN`).
 6. **Konta i role:** formularze logowania i rejestracji, role `USER` / `ADMIN`, ochrona tras (`ProtectedRoute`) oraz szybkie logowanie demonstracyjne.
-=======
+
 ### Szczegóły funkcji
 
 1. **Wyszukiwanie produktów:** wyszukiwarka z opóźnieniem (debounce 300 ms) i `AbortController`, łącząca lokalne API, własne produkty i Open Food Facts (zapytania równoległe). Przelicza kcal i B/W/T na bieżąco dla podanej gramatury. Produkty bez kcal są oznaczone „brak danych”.
@@ -74,7 +73,6 @@ Pozostałe ścieżki przekierowują do `/dziennik` (zalogowany) lub `/login`.
 * `/produkty/nowy` – dodawanie własnego produktu
 * `/kalkulator` – kalkulator BMR / TDEE
 * `/admin` – moderacja produktów (tylko rola `ADMIN`)
->>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 
 **Dane i stan:**
 * **Stan globalny (Context API):** zalogowany użytkownik, wybrany dzień, wpisy dziennika, cel kaloryczny, własne produkty.
@@ -118,13 +116,11 @@ DB_PASSWORD=fit_password
 ```
 
 ### 2. Baza danych
->>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 ```bash
 docker-compose up -d
 ```
 Aby zresetować bazę i załadować dane startowe od nowa: `docker-compose down -v && docker-compose up -d`.
 
-<<<<<<< HEAD
 Skrypty z katalogu `init-scripts/` wykonują się tylko przy pierwszym uruchomieniu na pustym wolumenie. Aby zainicjalizować bazę od nowa:
 
 ```bash
@@ -132,7 +128,6 @@ docker-compose down -v && docker-compose up -d
 ```
 
 ### 3. Backend
->>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 ```bash
 cd backend
 python -m venv venv
@@ -151,7 +146,6 @@ W osobnym terminalu:
 Swagger UI: `http://localhost:8000/docs`.
 
 ### 4. Frontend
->>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 ```bash
 cd frontend
 npm install
@@ -164,4 +158,3 @@ Aplikacja: <http://localhost:5173>
 Frontend działa także bez uruchomionego backendu: wpisy dziennika są wtedy zapisywane lokalnie, a wyszukiwarka korzysta z produktów własnych i Open Food Facts.
 
 Aplikacja: `http://localhost:5173`.
->>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
