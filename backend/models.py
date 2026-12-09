@@ -24,7 +24,7 @@ class Product(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), nullable=False)
-    calories_100g = Column(Integer, nullable=False)
+    calories_100g = Column(Integer, nullable=True)
     protein_100g = Column(Numeric(5, 1), nullable=False)
     carbs_100g = Column(Numeric(5, 1), nullable=False)
     fat_100g = Column(Numeric(5, 1), nullable=False)
@@ -53,7 +53,7 @@ class LogEntry(Base):
     product_id = Column(Integer, ForeignKey("products.id", ondelete="RESTRICT"), nullable=False)
     meal_type = Column(String(30), nullable=False)
     weight_g = Column(Integer, nullable=False)
-    calories = Column(Integer, nullable=False)
+    calories = Column(Integer, nullable=True)
     protein_g = Column(Numeric(5, 1), nullable=False)
     carbs_g = Column(Numeric(5, 1), nullable=False)
     fat_g = Column(Numeric(5, 1), nullable=False)

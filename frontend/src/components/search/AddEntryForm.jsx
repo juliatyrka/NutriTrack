@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 const roundToOneDecimal = (val) => Math.round(Number(val) * 10) / 10;
 
 export default function AddEntryForm({ product, onSuccess, onCancel }) {
-  const { addEntry } = useLog();
+  const { addEntry, dateKey } = useLog();
   const { user } = useAuth();
 
   const [weight, setWeight] = useState('100');
@@ -61,22 +61,17 @@ export default function AddEntryForm({ product, onSuccess, onCancel }) {
       fat_g: roundToOneDecimal(product.fat_100g * factor),
     };
 
-    addEntry(entryPayload);
-
-    try {
-      await localApi.post('/api/logs/entry', {
-        user_email: user?.email ?? 'anon',
-        product_name: product.name,
-        calories_100g: product.calories_100g,
-        protein_100g: product.protein_100g,
-        carbs_100g: product.carbs_100g,
-        fat_100g: product.fat_100g,
-        meal_type: mealType,
-        weight_g: finalWeight,
-      });
-    } catch {
-      console.info('Zapisano lokalnie (backend offline).');
-    }
+    await localApi.post('/api/logs/entry', {
+  user_email: user?.email ?? 'anon@nutritrack.pl',
+  entry_date: dateKey,
+  product_name: product.name,
+  calories_100g: product.calories_100g,
+  protein_100g: product.protein_100g,
+  carbs_100g: product.carbs_100g,
+  fat_100g: product.fat_100g,
+  meal_type: mealType,
+  weight_g: finalWeight,
+});
 
     setIsSubmitting(false);
     onSuccess(`Dodano ${finalWeight}g „${product.name}” (${mealType}).`);

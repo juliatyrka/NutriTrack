@@ -36,44 +36,48 @@ def get_products(search: Optional[str] = None, db: Session = Depends(get_db)):
 
 @app.post("/api/logs/entry")
 def add_log_entry(entry: schemas.LogEntryCreate, db: Session = Depends(get_db)):
-    # 1. Automatyczne utworzenie użytkownika testowego, jeśli baza została zresetowana
-    user = db.query(models.User).filter(models.User.id == entry.user_id).first()
+    email = entry.user_email.strip().lower()
+    if not email or "@" not in email:
+        raise HTTPException(status_code=400, detail="Nieprawidłowy adres e-mail.")
+
+    # 1. Użytkownik po e-mailu (tworzony przy pierwszym wpisie)
+    user = db.query(models.User).filter(models.User.email == email).first()
     if not user:
         user = models.User(
-            id=entry.user_id,
-            username="testuser",
-            email="test@example.com",
-            password_hash="dummy"
+            username=email[:50],
+            email=email,
+            password_hash="demo",  # logowanie demonstracyjne, hasła nie są sprawdzane
         )
         db.add(user)
         db.commit()
+        db.refresh(user)
 
-    today = date.today()
+    # 2. Dzień z frontendu (lokalny dla użytkownika), a nie data serwera
+    log_date = entry.entry_date or date.today()
 
-    # 2. Pobieramy lub tworzymy dzisiejszy dziennik
     daily_log = (
         db.query(models.DailyLog)
-        .filter(
-            models.DailyLog.user_id == entry.user_id,
-            models.DailyLog.date == today,
-        )
+        .filter(models.DailyLog.user_id == user.id, models.DailyLog.date == log_date)
         .first()
     )
-
     if not daily_log:
-        daily_log = models.DailyLog(user_id=entry.user_id, date=today)
+        daily_log = models.DailyLog(user_id=user.id, date=log_date)
         db.add(daily_log)
         db.commit()
         db.refresh(daily_log)
 
-    # 3. Wyliczamy makroskładniki na podstawie wagi
+    # 3. Makroskładniki z wagi; brak kcal zostaje NULL (nie 0)
     factor = entry.weight_g / 100.0
-    calories = int(entry.calories_100g * factor)
+    calories = (
+        round(entry.calories_100g * factor)
+        if entry.calories_100g is not None
+        else None
+    )
     protein = round(entry.protein_100g * factor, 1)
     carbs = round(entry.carbs_100g * factor, 1)
     fat = round(entry.fat_100g * factor, 1)
 
-    # 4. Tworzymy produkt w bazie lokalnej, jeśli pochodzi z Open Food Facts
+    # 4. Produkt w bazie lokalnej (np. z Open Food Facts)
     product = (
         db.query(models.Product)
         .filter(models.Product.name == entry.product_name)
@@ -92,18 +96,19 @@ def add_log_entry(entry: schemas.LogEntryCreate, db: Session = Depends(get_db)):
         db.commit()
         db.refresh(product)
 
-    # 5. Dodajemy wpis do dziennika
-    new_entry = models.LogEntry(
-        daily_log_id=daily_log.id,
-        product_id=product.id,
-        meal_type=entry.meal_type,
-        weight_g=entry.weight_g,
-        calories=calories,
-        protein_g=protein,
-        carbs_g=carbs,
-        fat_g=fat,
+    # 5. Wpis w dzienniku
+    db.add(
+        models.LogEntry(
+            daily_log_id=daily_log.id,
+            product_id=product.id,
+            meal_type=entry.meal_type,
+            weight_g=entry.weight_g,
+            calories=calories,
+            protein_g=protein,
+            carbs_g=carbs,
+            fat_g=fat,
+        )
     )
-    db.add(new_entry)
     db.commit()
 
     return {"message": "Success"}
