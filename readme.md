@@ -106,7 +106,6 @@ Domyślna zawartość:
 ### 1. Zmienne środowiskowe
 
 Skopiuj `.env.example` do `.env` w głównym katalogu:
->>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 ```env
 DB_HOST=localhost
 DB_PORT=5435
