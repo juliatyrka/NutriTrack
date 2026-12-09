@@ -4,34 +4,33 @@ Dla osób dbających o zdrowie i sylwetkę, które chcą precyzyjnie kontrolowa�
 
 ## O projekcie
 
-NutriTrack to intuicyjna aplikacja webowa służąca do kompleksowego prowadzenia dziennika odżywiania. Użytkownik może wyznaczyć swój dzienny cel kaloryczny i cele makroskładników (białka, węglowodany, tłuszcze), przeliczać wartości odżywcze posiłków oraz na bieżąco monitorować, ile kalorii pozostało mu do końca dnia. W odróżnieniu od komercyjnych alternatyw (jak MyFitnessPal), aplikacja oferuje przejrzysty interfejs bez reklam oraz unikalną możliwość zgłaszania własnych produktów do ogólnodostępnej bazy po weryfikacji przez administratora.
+NutriTrack to aplikacja webowa do prowadzenia dziennika odżywiania. Użytkownik wyszukuje produkty (baza lokalna, własne produkty, Open Food Facts), dodaje je do posiłków, przegląda bilans kalorii i makroskładników dla wybranego dnia oraz wylicza zapotrzebowanie kaloryczne (BMR / TDEE). W odróżnieniu od komercyjnych alternatyw (np. MyFitnessPal) aplikacja nie ma reklam, a użytkownik może zgłaszać własne produkty, które przed publikacją zatwierdza administrator.
 
 ## Zespół
 
 | Osoba | GitHub | Część projektu | Issues |
 | :--- | :--- | :--- | :--- |
-| **Julia Tyrka** | [@juliatyrka](https://github.com/juliatyrka) | Frontend, API integration, Backend FastAPI, Baza danych PostgreSQL (+Docker), Panel Admina | [lista](../../issues?q=assignee:juliatyrka) |
-
+| **Julia Tyrka** | [@juliatyrka](https://github.com/juliatyrka) | Frontend, integracja API, backend FastAPI, baza PostgreSQL (Docker), panel admina | [lista](../../issues?q=assignee:juliatyrka) |
 
 ## Technologia
 
-* **Frontend:** React 19+ (Vite) / HTML5 & Modern JavaScript
-* **Backend:** Python (FastAPI 0.110+) + SQLAlchemy 2.0
-* **Baza Danych:** PostgreSQL 15 (Konteneryzacja: Docker & Docker Compose)
-* **Zarządzanie stanem i routing:** React Router / Context API / Axios
-* **Dokumentacja API:** Swagger UI (`/docs` generowane automatycznie z FastAPI)
+* **Frontend:** React 19 (Vite), React Router, Context API, Axios
+* **Backend:** Python, FastAPI, SQLAlchemy 2.0
+* **Baza danych:** PostgreSQL 15 (Docker Compose)
+* **Dokumentacja API:** Swagger UI (`/docs`, generowana przez FastAPI)
 
 ## Funkcjonalności
 
-| # | Funkcja | Issue | Assignee | Etap 
-| :---: | :--- | :---: | :---: | :---: 
-| 1 | Wyszukiwanie produktów | #3 | M1 – MVP | ✅ Zrobione 
-| 2 | Dziennik posiłków i bilans dnia | #4 | M1 – MVP | ✅ Zrobione 
-| 3 | Dodawanie własnych produktów przez użytkownika | #5 | M1 – MVP | ✅ Zrobione 
-| 4 | Kalkulator zapotrzebowania kalorycznego (BMR / TDEE) | #6 | M2 – Rozszerzenie | ✅ Zrobione 
-| 5 | Panel moderacji administratora | #7 | M2 – Rozszerzenie | ✅ Zrobione 
-| 6 | Rejestracja, logowanie i role użytkowników (JWT) | #8 | M3 – Bezpieczeństwo | ✅ Zrobione 
+| # | Funkcja | Issue | Assignee | MoSCoW | Status |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| 1 | Wyszukiwanie produktów i dodawanie do dziennika | [#3](../../issues/3) | @juliatyrka | MUST | ✅ |
+| 2 | Dziennik posiłków i bilans dnia | [#4](../../issues/4) | @juliatyrka | MUST | ✅ |
+| 3 | Dodawanie własnych produktów | [#5](../../issues/5) | @juliatyrka | MUST | ✅ |
+| 4 | Kalkulator zapotrzebowania (BMR / TDEE) | [#6](../../issues/6) | @juliatyrka | SHOULD | ✅ |
+| 5 | Panel moderacji administratora | [#7](../../issues/7) | @juliatyrka | SHOULD | ✅ |
+| 6 | Logowanie demonstracyjne i role użytkowników | [#8](../../issues/8) | @juliatyrka | MUST | ✅ |
 
+<<<<<<< HEAD
 ### Szczegóły funkcji:
 1. **Wyszukiwanie produktów:** wyszukiwarka z opóźnieniem (debounce 300 ms) i `AbortController`, łącząca lokalne API, własne produkty użytkowników oraz Open Food Facts. Wartości kcal i B/W/T są przeliczane na bieżąco dla podanej gramatury.
 2. **Dziennik posiłków:** widok dzienny grupujący wpisy według posiłków (Śniadanie, Drugie śniadanie, Obiad, Kolacja, Przekąska), z sumą kalorii i makroskładników oraz paskiem postępu względem celu. Możliwość przeglądania poprzednich dni.
@@ -39,6 +38,21 @@ NutriTrack to intuicyjna aplikacja webowa służąca do kompleksowego prowadzeni
 4. **Kalkulator:** BMR według wzoru Mifflin-St Jeor, TDEE na podstawie współczynnika aktywności (PAL), korekta pod cel (redukcja / utrzymanie / masa) i zapis wyniku jako dziennego celu.
 5. **Panel moderacji:** zatwierdzanie i odrzucanie produktów zgłoszonych przez użytkowników (dostępny tylko dla roli `ADMIN`).
 6. **Konta i role:** formularze logowania i rejestracji, role `USER` / `ADMIN`, ochrona tras (`ProtectedRoute`) oraz szybkie logowanie demonstracyjne.
+=======
+### Szczegóły funkcji
+
+1. **Wyszukiwanie produktów:** wyszukiwarka z opóźnieniem (debounce 300 ms) i `AbortController`, łącząca lokalne API, własne produkty i Open Food Facts (zapytania równoległe). Przelicza kcal i B/W/T na bieżąco dla podanej gramatury. Produkty bez kcal są oznaczone „brak danych”.
+2. **Dziennik posiłków:** widok dnia z grupowaniem po posiłkach, sumą kalorii i makroskładników oraz paskiem postępu. Można przeglądać poprzednie dni. Dane są osobne dla każdego konta.
+3. **Własne produkty:** formularz (wartości na 100 g) z walidacją (`B + W + T ≤ 100 g`). Produkt ma status „oczekuje” i jest widoczny tylko dla autora do czasu zatwierdzenia.
+4. **Kalkulator:** BMR i TDEE wg wzoru Mifflin-St Jeor oraz współczynnika aktywności (PAL), z możliwością zapisania wyniku jako dziennego celu.
+5. **Moderacja:** zatwierdzanie i odrzucanie zgłoszonych produktów (rola `ADMIN`).
+6. **Logowanie demonstracyjne:** formularze logowania i rejestracji oraz ochrona tras (`ProtectedRoute`) z rolami `USER` / `ADMIN`.
+
+### Ograniczenia obecnej wersji
+
+* Logowanie jest demonstracyjne: hasło nie jest weryfikowane, a rolę wybiera się w formularzu. Prawdziwe uwierzytelnianie (JWT) jest w planach.
+* Dziennik, własne produkty, moderacja i dzienny cel są przechowywane w `localStorage` przeglądarki. Backend dodatkowo zapisuje wpisy dziennika w PostgreSQL (gdy jest dostępny).
+* Cele makroskładników (białko / węglowodany / tłuszcze) są w planach, obecnie działa cel kaloryczny.
 
 ---
 
@@ -54,11 +68,18 @@ NutriTrack to intuicyjna aplikacja webowa służąca do kompleksowego prowadzeni
 | `/admin` | Panel moderacji produktów | `ADMIN` |
 
 Pozostałe ścieżki przekierowują do `/dziennik` (zalogowany) lub `/login`.
+**Widoki:**
+* `/login` – logowanie i rejestracja
+* `/dziennik` – dziennik dnia z wyszukiwarką produktów
+* `/produkty/nowy` – dodawanie własnego produktu
+* `/kalkulator` – kalkulator BMR / TDEE
+* `/admin` – moderacja produktów (tylko rola `ADMIN`)
+>>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 
-**Dane i Stan:**
-* **Stan globalny:** Dane zalogowanego użytkownika, wybrana data w dzienniku, stan podsumowania makroskładników.
-* **Baza danych:** PostgreSQL pod zarządzaniem SQLAlchemy (tabele: `users`, `products`, `daily_logs`, `log_entries`).
-* **Komunikacja:** Zapytania `HTTP/REST` realizowane za pomocą biblioteki Axios z backendem FastAPI na porcie `8000`.
+**Dane i stan:**
+* **Stan globalny (Context API):** zalogowany użytkownik, wybrany dzień, wpisy dziennika, cel kaloryczny, własne produkty.
+* **Baza danych:** PostgreSQL / SQLAlchemy (tabele: `users`, `products`, `daily_logs`, `log_entries`).
+* **Komunikacja:** HTTP/REST przez Axios z backendem FastAPI (port `8000`) oraz z publicznym API Open Food Facts.
 
 ## 🚀 Uruchomienie projektu lokalnie
 ### Wymagania
@@ -77,6 +98,17 @@ cp .env.example .env
 
 Domyślna zawartość:
 
+## 🚀 Uruchomienie lokalnie
+
+### Wymagania
+- Docker i Docker Compose
+- Python 3.11+
+- Node.js 20+ i npm
+
+### 1. Zmienne środowiskowe
+
+Skopiuj `.env.example` do `.env` w głównym katalogu:
+>>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 ```env
 DB_HOST=localhost
 DB_PORT=5435
@@ -85,55 +117,51 @@ DB_USER=fit_user
 DB_PASSWORD=fit_password
 ```
 
-W katalogu `frontend/` utwórz plik `.env`:
-
-```env
-VITE_API_URL=http://localhost:8000
-```
-
-> Pliki `.env` są ignorowane przez Gita. Dla własnych wdrożeń zmień hasło do bazy.
-
-### 2. Baza danych (PostgreSQL)
-
+### 2. Baza danych
+>>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 ```bash
 docker-compose up -d
 ```
+Aby zresetować bazę i załadować dane startowe od nowa: `docker-compose down -v && docker-compose up -d`.
 
+<<<<<<< HEAD
 Skrypty z katalogu `init-scripts/` wykonują się tylko przy pierwszym uruchomieniu na pustym wolumenie. Aby zainicjalizować bazę od nowa:
 
 ```bash
 docker-compose down -v && docker-compose up -d
 ```
 
-### 3. Backend (FastAPI)
-
+### 3. Backend
+>>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 ```bash
 cd backend
 python -m venv venv
-
-# Windows (PowerShell):
-.\venv\Scripts\activate
-# Linux / macOS:
-# source venv/bin/activate
-
+# Windows (PowerShell): .\venv\Scripts\activate
+# Linux / macOS: source venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
+
 Swagger UI: <http://localhost:8000/docs>
 
 ### 4. Frontend (React + Vite)
 
 W osobnym terminalu:
 
+Swagger UI: `http://localhost:8000/docs`.
+
+### 4. Frontend
+>>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-
 Aplikacja: <http://localhost:5173>
 
 ### Szybki start bez backendu
 
 Frontend działa także bez uruchomionego backendu: wpisy dziennika są wtedy zapisywane lokalnie, a wyszukiwarka korzysta z produktów własnych i Open Food Facts.
 
+Aplikacja: `http://localhost:5173`.
+>>>>>>> 1f0f8b7 (Porządki: usunięcie plików szablonu Vite)
